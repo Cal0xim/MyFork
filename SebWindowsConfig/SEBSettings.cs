@@ -54,7 +54,7 @@ namespace SebWindowsConfig
 
 		// The default SEB configuration file
 		public const String DefaultSebConfigXml = "SebClient.xml";
-		public const String DefaultSebConfigSeb = "SebClient.seb";
+		public const String DefaultSebConfigSeb = "SebClient.mkm";
 
 		// Operating systems
 		const int IntOSX = 0;
