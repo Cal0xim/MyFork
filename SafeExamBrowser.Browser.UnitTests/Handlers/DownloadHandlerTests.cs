@@ -202,7 +202,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 				Url = "https://somehost.org/somefile.abc"
 			};
 
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			settings.AllowDownloads = false;
 			settings.AllowConfigurationDownloads = false;
 			sut.ConfigurationDownloadRequested += (file, args) => fail = true;

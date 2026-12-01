@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using SafeExamBrowser.Configuration.ConfigurationData;
@@ -62,7 +63,7 @@ namespace SafeExamBrowser.Configuration.UnitTests
 		[TestMethod]
 		public void ConfigureClient_MustWorkAsExpected()
 		{
-			var stream = new MemoryStream() as Stream;
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data")) as Stream;
 			var password = new PasswordParameters { Password = "test123" };
 			var parseResult = new ParseResult
 			{
@@ -101,7 +102,7 @@ namespace SafeExamBrowser.Configuration.UnitTests
 		[TestMethod]
 		public void ConfigureClient_MustKeepSameEncryptionAccordingToConfiguration()
 		{
-			var stream = new MemoryStream() as Stream;
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data")) as Stream;
 			var password = new PasswordParameters { Password = "test123" };
 			var parseResult = new ParseResult
 			{
@@ -141,7 +142,7 @@ namespace SafeExamBrowser.Configuration.UnitTests
 		[TestMethod]
 		public void ConfigureClient_MustAbortProcessOnError()
 		{
-			var stream = new MemoryStream() as Stream;
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data")) as Stream;
 			var password = new PasswordParameters { Password = "test123" };
 			var parseResult = new ParseResult
 			{
@@ -172,9 +173,27 @@ namespace SafeExamBrowser.Configuration.UnitTests
 		}
 
 		[TestMethod]
+		public void TryLoad_MustRejectDataWithoutFileHeader()
+		{
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("plnddata")) as Stream;
+
+			RegisterModules();
+
+			networkLoader.Setup(n => n.TryLoad(It.IsAny<Uri>(), out stream)).Returns(LoadStatus.Success);
+			binaryParser.Setup(b => b.CanParse(It.IsAny<Stream>())).Returns(true);
+
+			var result = sut.TryLoadSettings(new Uri("http://www.blubb.org"), out _);
+
+			binaryParser.Verify(b => b.TryParse(It.IsAny<Stream>(), It.IsAny<PasswordParameters>()), Times.Never);
+			xmlParser.Verify(x => x.TryParse(It.IsAny<Stream>(), It.IsAny<PasswordParameters>()), Times.Never);
+
+			Assert.AreEqual(LoadStatus.NotSupported, result);
+		}
+
+		[TestMethod]
 		public void TryLoad_MustWorkAsExpected()
 		{
-			var stream = new MemoryStream() as Stream;
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data")) as Stream;
 			var parseResult = new ParseResult { RawData = new Dictionary<string, object>(), Status = LoadStatus.Success };
 
 			RegisterModules();
@@ -200,7 +219,7 @@ namespace SafeExamBrowser.Configuration.UnitTests
 		[TestMethod]
 		public void TryLoad_MustReportPasswordNeed()
 		{
-			var stream = new MemoryStream() as Stream;
+			var stream = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data")) as Stream;
 			var parseResult = new ParseResult { Status = LoadStatus.PasswordNeeded };
 
 			RegisterModules();
@@ -258,6 +277,8 @@ namespace SafeExamBrowser.Configuration.UnitTests
 			var result = sut.TryLoadSettings(new Uri("http://www.blubb.org"), out _);
 
 			Assert.AreEqual(LoadStatus.UnexpectedError, result);
+
+			data = new MemoryStream(Encoding.ASCII.GetBytes("MKM1data"));
 
 			binaryParser.Setup(b => b.CanParse(It.IsAny<Stream>())).Throws<Exception>();
 			networkLoader.Setup(l => l.TryLoad(It.IsAny<Uri>(), out data)).Returns(LoadStatus.Success);

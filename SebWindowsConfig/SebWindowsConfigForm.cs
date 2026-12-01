@@ -1265,8 +1265,8 @@ namespace SebWindowsConfig
 			// Set the default directory and file name in the File Dialog
 			openFileDialogSebConfigFile.InitialDirectory = currentDireSebConfigFile;
 			openFileDialogSebConfigFile.FileName = "";
-			openFileDialogSebConfigFile.DefaultExt = "seb";
-			openFileDialogSebConfigFile.Filter = "SEB Files|*.seb";
+			openFileDialogSebConfigFile.DefaultExt = "mkm";
+			openFileDialogSebConfigFile.Filter = "MKM Files|*.mkm";
 
 			// Get the user inputs in the File Dialog
 			DialogResult fileDialogResult = openFileDialogSebConfigFile.ShowDialog();
@@ -1599,7 +1599,7 @@ namespace SebWindowsConfig
 			if (filename.Length == 0)
 			{
 				newFilename.Append(SEBUIStrings.settingsUntitledFilename);
-				extension = ".seb";
+				extension = ".mkm";
 			}
 			else
 			{
@@ -4449,7 +4449,7 @@ namespace SebWindowsConfig
 			{
 				string filePath = files[0];
 				string fileExtension = Path.GetExtension(filePath);
-				if (String.Equals(fileExtension, ".seb",
+				if (String.Equals(fileExtension, ".mkm",
 				   StringComparison.OrdinalIgnoreCase))
 				{
 					openSettingsFile(filePath);

@@ -27,7 +27,7 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 {
 	internal class DataValues
 	{
-		private const string DEFAULT_CONFIGURATION_NAME = "SebClientSettings.seb";
+		private const string DEFAULT_CONFIGURATION_NAME = "SebClientSettings.mkm";
 		private AppConfig appConfig;
 
 		internal string GetAppDataFilePath()
@@ -61,8 +61,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			appConfig.ClientExecutablePath = Path.Combine(Path.GetDirectoryName(executable.Location), $"{nameof(SafeExamBrowser)}.Client.exe");
 			appConfig.ClientLogFilePath = Path.Combine(logFolder, $"{logFilePrefix}_Client.log");
 			appConfig.CodeSignatureHash = certificate?.GetCertHashString();
-			appConfig.ConfigurationFileExtension = ".seb";
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileExtension = ".mkm";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			appConfig.ProgramBuildVersion = programBuild;
 			appConfig.ProgramCopyright = programCopyright;
 			appConfig.ProgramDataFilePath = Path.Combine(programDataFolder, DEFAULT_CONFIGURATION_NAME);
@@ -71,8 +71,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData
 			appConfig.RuntimeId = Guid.NewGuid();
 			appConfig.RuntimeAddress = $"{AppConfig.BASE_ADDRESS}/runtime/{Guid.NewGuid()}";
 			appConfig.RuntimeLogFilePath = Path.Combine(logFolder, $"{logFilePrefix}_Runtime.log");
-			appConfig.SebUriScheme = "seb";
-			appConfig.SebUriSchemeSecure = "sebs";
+			appConfig.SebUriScheme = "mkm";
+			appConfig.SebUriSchemeSecure = "mkms";
 			appConfig.ServiceAddress = $"{AppConfig.BASE_ADDRESS}/service";
 			appConfig.ServiceEventName = $@"Global\{nameof(SafeExamBrowser)}-{Guid.NewGuid()}";
 			appConfig.ServiceLogFilePath = Path.Combine(logFolder, $"{logFilePrefix}_Service.log");

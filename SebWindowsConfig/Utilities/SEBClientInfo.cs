@@ -111,7 +111,7 @@ namespace SebWindowsConfig.Utilities
 		#region Constants
 
 		// Name and location of SEB configuration files and logfiles
-		public const string SEB_CLIENT_CONFIG = "SebClientSettings.seb";
+		public const string SEB_CLIENT_CONFIG = "SebClientSettings.mkm";
 		public const string SEB_CLIENT_LOG = "SebClient.log";
 		private const string XUL_RUNNER_CONFIG = "config.json";
 		public const string SEB_SHORTNAME = "SEB";

@@ -22,6 +22,12 @@ namespace SafeExamBrowser.Configuration
 {
 	public class ConfigurationRepository : IConfigurationRepository
 	{
+		/// <summary>
+		/// Every MKM configuration file starts with this header, which is not part of the original SEB format. Files without it
+		/// (e.g. SEB configuration files) are rejected.
+		/// </summary>
+		internal static readonly byte[] FILE_HEADER = System.Text.Encoding.ASCII.GetBytes("MKM1");
+
 		private readonly ICertificateStore certificateStore;
 		private readonly IList<IDataParser> dataParsers;
 		private readonly IList<IDataSerializer> dataSerializers;
@@ -195,12 +201,20 @@ namespace SafeExamBrowser.Configuration
 
 		private LoadStatus TryParseData(Stream data, out EncryptionParameters encryption, out FormatType format, out IDictionary<string, object> rawData, PasswordParameters password = null)
 		{
-			var parser = dataParsers.FirstOrDefault(p => p.CanParse(data));
 			var status = LoadStatus.NotSupported;
 
 			encryption = default;
 			format = default;
 			rawData = default(Dictionary<string, object>);
+
+			if (!TryRemoveFileHeader(ref data))
+			{
+				logger.Warn($"'{data}' does not start with the MKM file header and is thus not supported!");
+
+				return status;
+			}
+
+			var parser = dataParsers.FirstOrDefault(p => p.CanParse(data));
 
 			if (parser != null)
 			{
@@ -250,7 +264,7 @@ namespace SafeExamBrowser.Configuration
 			{
 				var result = serializer.TrySerialize(data, encryption);
 
-				serialized = result.Data;
+				serialized = result.Status == SaveStatus.Success ? AddFileHeader(result.Data) : result.Data;
 				status = result.Status;
 
 				logger.Info($"Tried to serialize data as '{format}' using {serializer.GetType().Name} -> Result: {status}.");
@@ -261,6 +275,44 @@ namespace SafeExamBrowser.Configuration
 			}
 
 			return status;
+		}
+
+		private bool TryRemoveFileHeader(ref Stream data)
+		{
+			if (data == null || !data.CanSeek || data.Length <= FILE_HEADER.Length)
+			{
+				return false;
+			}
+
+			var header = new byte[FILE_HEADER.Length];
+
+			data.Seek(0, SeekOrigin.Begin);
+
+			var bytesRead = data.Read(header, 0, header.Length);
+
+			data.Seek(0, SeekOrigin.Begin);
+
+			if (bytesRead != header.Length || !header.SequenceEqual(FILE_HEADER))
+			{
+				return false;
+			}
+
+			data = new SubStream(data, FILE_HEADER.Length, data.Length - FILE_HEADER.Length);
+
+			return true;
+		}
+
+		private Stream AddFileHeader(Stream data)
+		{
+			var result = new MemoryStream();
+
+			result.Write(FILE_HEADER, 0, FILE_HEADER.Length);
+			data.Seek(0, SeekOrigin.Begin);
+			data.CopyTo(result);
+			data.Dispose();
+			result.Seek(0, SeekOrigin.Begin);
+
+			return result;
 		}
 	}
 }

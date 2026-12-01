@@ -72,6 +72,16 @@ namespace SebWindowsConfig.Utilities
 		/// ----------------------------------------------------------------------------------------
 		public static DictObj DecryptSEBSettings(byte[] sebData, bool forEditing, ref string sebFilePassword, ref bool passwordIsHash, ref X509Certificate2 sebFileCertificateRef, bool suppressFileFormatError = false)
 		{
+			// MKM configuration files start with a file header which is not part of the original SEB format.
+			// Files without it (e.g. SEB configuration files) are rejected.
+			if (!HasFileHeader(sebData))
+			{
+				Logger.AddError("The file is not an MKM configuration file (missing file header).", null, null);
+				return null;
+			}
+
+			sebData = RemoveFileHeader(sebData);
+
 			// Ungzip the .seb (according to specification >= v14) source data
 			byte[] unzippedSebData = GZipByte.Decompress(sebData);
 
@@ -658,6 +668,52 @@ namespace SebWindowsConfig.Utilities
 		/// ----------------------------------------------------------------------------------------
 
 		public static byte[] EncryptSEBSettingsWithCredentials(string settingsPassword, bool passwordIsHash, X509Certificate2 certificateRef, bool useAsymmetricOnlyEncryption, SEBSettings.sebConfigPurposes configPurpose, bool forEditing)
+		{
+			var data = EncryptSEBSettingsWithCredentialsWithoutHeader(settingsPassword, passwordIsHash, certificateRef, useAsymmetricOnlyEncryption, configPurpose, forEditing);
+
+			return data == null ? null : AddFileHeader(data);
+		}
+
+		private static readonly byte[] FILE_HEADER = Encoding.ASCII.GetBytes("MKM1");
+
+		private static bool HasFileHeader(byte[] data)
+		{
+			if (data == null || data.Length <= FILE_HEADER.Length)
+			{
+				return false;
+			}
+
+			for (var i = 0; i < FILE_HEADER.Length; i++)
+			{
+				if (data[i] != FILE_HEADER[i])
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		private static byte[] RemoveFileHeader(byte[] data)
+		{
+			var result = new byte[data.Length - FILE_HEADER.Length];
+
+			Buffer.BlockCopy(data, FILE_HEADER.Length, result, 0, result.Length);
+
+			return result;
+		}
+
+		private static byte[] AddFileHeader(byte[] data)
+		{
+			var result = new byte[FILE_HEADER.Length + data.Length];
+
+			Buffer.BlockCopy(FILE_HEADER, 0, result, 0, FILE_HEADER.Length);
+			Buffer.BlockCopy(data, 0, result, FILE_HEADER.Length, data.Length);
+
+			return result;
+		}
+
+		private static byte[] EncryptSEBSettingsWithCredentialsWithoutHeader(string settingsPassword, bool passwordIsHash, X509Certificate2 certificateRef, bool useAsymmetricOnlyEncryption, SEBSettings.sebConfigPurposes configPurpose, bool forEditing)
 		{
 			// Get current settings dictionary and clean it from empty arrays and dictionaries
 			//DictObj cleanedCurrentSettings = SEBSettings.CleanSettingsDictionary();
