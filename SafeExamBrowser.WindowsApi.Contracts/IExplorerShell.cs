@@ -27,10 +27,5 @@ namespace SafeExamBrowser.WindowsApi.Contracts
 		/// Starts the Windows explorer shell, if it isn't already running.
 		/// </summary>
 		void Start();
-
-		/// <summary>
-		/// Gracefully terminates the Windows explorer shell, if it is running.
-		/// </summary>
-		void Terminate();
 	}
 }

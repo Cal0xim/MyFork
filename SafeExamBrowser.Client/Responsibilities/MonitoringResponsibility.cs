@@ -29,7 +29,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 		private readonly IApplicationMonitor applicationMonitor;
 		private readonly ICoordinator coordinator;
 		private readonly IDisplayMonitor displayMonitor;
-		private readonly IExplorerShell explorerShell;
 		private readonly ISystemSentinel sentinel;
 		private readonly ITaskbar taskbar;
 		private readonly IText text;
@@ -40,7 +39,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 			ClientContext context,
 			ICoordinator coordinator,
 			IDisplayMonitor displayMonitor,
-			IExplorerShell explorerShell,
 			ILogger logger,
 			ISystemSentinel sentinel,
 			ITaskbar taskbar,
@@ -50,7 +48,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 			this.applicationMonitor = applicationMonitor;
 			this.coordinator = coordinator;
 			this.displayMonitor = displayMonitor;
-			this.explorerShell = explorerShell;
 			this.sentinel = sentinel;
 			this.taskbar = taskbar;
 			this.text = text;
@@ -77,7 +74,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void DeregisterEvents()
 		{
-			applicationMonitor.ExplorerStarted -= ApplicationMonitor_ExplorerStarted;
 			applicationMonitor.TerminationFailed -= ApplicationMonitor_TerminationFailed;
 			displayMonitor.DisplayChanged -= DisplayMonitor_DisplaySettingsChanged;
 			sentinel.CursorChanged -= Sentinel_CursorChanged;
@@ -88,7 +84,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 
 		private void RegisterEvents()
 		{
-			applicationMonitor.ExplorerStarted += ApplicationMonitor_ExplorerStarted;
 			applicationMonitor.TerminationFailed += ApplicationMonitor_TerminationFailed;
 			displayMonitor.DisplayChanged += DisplayMonitor_DisplaySettingsChanged;
 			sentinel.CursorChanged += Sentinel_CursorChanged;
@@ -120,21 +115,6 @@ namespace SafeExamBrowser.Client.Responsibilities
 		private void StopMonitoring()
 		{
 			sentinel.StopMonitoring();
-		}
-
-		private void ApplicationMonitor_ExplorerStarted()
-		{
-			Logger.Info("Trying to terminate Windows explorer...");
-			explorerShell.Terminate();
-
-			Logger.Info("Re-initializing working area...");
-			displayMonitor.InitializePrimaryDisplay(Settings.UserInterface.Taskbar.EnableTaskbar ? taskbar.GetAbsoluteHeight() : 0);
-
-			Logger.Info("Re-initializing shell...");
-			actionCenter.InitializeBounds();
-			taskbar.InitializeBounds();
-
-			Logger.Info("Desktop successfully restored.");
 		}
 
 		private void ApplicationMonitor_TerminationFailed(IEnumerable<RunningApplication> applications)

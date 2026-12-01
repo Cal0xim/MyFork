@@ -113,12 +113,11 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			nextSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
 			explorerShell.Setup(s => s.HideAllWindows()).Callback(() => Assert.AreEqual(1, ++order));
-			explorerShell.Setup(s => s.Terminate()).Callback(() => Assert.AreEqual(2, ++order));
 
 			var result = sut.Perform();
 
 			explorerShell.Verify(s => s.HideAllWindows(), Times.Once);
-			explorerShell.Verify(s => s.Terminate(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			explorerShell.VerifyNoOtherCalls();
 
 			Assert.AreEqual(OperationResult.Success, result);
@@ -134,7 +133,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			var close = 0;
 			var hide = 0;
 			var startupDesktop = 0;
-			var terminate = 0;
 
 			desktopFactory.Setup(f => f.GetCurrent()).Returns(originalDesktop.Object);
 			desktopFactory.Setup(f => f.CreateRandom()).Returns(randomDesktop.Object);
@@ -145,7 +143,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			desktopFactory.Reset();
 			explorerShell.Reset();
 			explorerShell.Setup(s => s.HideAllWindows()).Callback(() => hide = ++order);
-			explorerShell.Setup(s => s.Terminate()).Callback(() => terminate = ++order);
 			randomDesktop.Reset();
 			randomDesktop.Setup(d => d.Close()).Callback(() => close = ++order);
 			originalDesktop.Reset();
@@ -158,7 +155,7 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			desktopFactory.VerifyNoOtherCalls();
 			explorerShell.Verify(s => s.HideAllWindows(), Times.Once);
-			explorerShell.Verify(s => s.Terminate(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			explorerShell.VerifyNoOtherCalls();
 			randomDesktop.Verify(d => d.Close(), Times.Once);
 			originalDesktop.Verify(d => d.Activate(), Times.Once);
@@ -169,7 +166,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			Assert.AreEqual(2, startupDesktop);
 			Assert.AreEqual(3, close);
 			Assert.AreEqual(4, hide);
-			Assert.AreEqual(5, terminate);
 		}
 
 		[TestMethod]
@@ -221,7 +217,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			var activate = 0;
 			var current = 0;
 			var restore = 0;
-			var start = 0;
 			var startupDesktop = 0;
 
 			nextSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
@@ -233,7 +228,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			desktopFactory.Setup(f => f.CreateRandom()).Returns(randomDesktop.Object);
 			explorerShell.Reset();
 			explorerShell.Setup(s => s.RestoreAllWindows()).Callback(() => restore = ++order);
-			explorerShell.Setup(s => s.Start()).Callback(() => start = ++order);
 			randomDesktop.Reset();
 			randomDesktop.Setup(d => d.Activate()).Callback(() => activate = ++order);
 			originalDesktop.Reset();
@@ -246,18 +240,17 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			desktopFactory.Verify(f => f.GetCurrent(), Times.Once);
 			desktopFactory.Verify(f => f.CreateRandom(), Times.Once);
 			explorerShell.Verify(s => s.RestoreAllWindows(), Times.Once);
-			explorerShell.Verify(s => s.Start(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			explorerShell.VerifyNoOtherCalls();
 			randomDesktop.Verify(d => d.Activate(), Times.Once);
 			originalDesktop.VerifyNoOtherCalls();
 			processFactory.VerifySet(f => f.StartupDesktop = It.Is<IDesktop>(d => d == randomDesktop.Object), Times.Once);
 
 			Assert.AreEqual(OperationResult.Success, result);
-			Assert.AreEqual(1, start);
-			Assert.AreEqual(2, restore);
-			Assert.AreEqual(3, current);
-			Assert.AreEqual(4, activate);
-			Assert.AreEqual(5, startupDesktop);
+			Assert.AreEqual(1, restore);
+			Assert.AreEqual(2, current);
+			Assert.AreEqual(3, activate);
+			Assert.AreEqual(4, startupDesktop);
 		}
 
 		[TestMethod]
@@ -265,7 +258,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 		{
 			var order = 0;
 			var restore = 0;
-			var start = 0;
 
 			nextSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
 
@@ -273,7 +265,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			explorerShell.Reset();
 			explorerShell.Setup(s => s.RestoreAllWindows()).Callback(() => restore = ++order);
-			explorerShell.Setup(s => s.Start()).Callback(() => start = ++order);
 			processFactory.Reset();
 			nextSettings.Security.KioskMode = KioskMode.None;
 
@@ -281,13 +272,12 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			desktopFactory.VerifyNoOtherCalls();
 			explorerShell.Verify(s => s.RestoreAllWindows(), Times.Once);
-			explorerShell.Verify(s => s.Start(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			explorerShell.VerifyNoOtherCalls();
 			processFactory.VerifySet(f => f.StartupDesktop = It.IsAny<IDesktop>(), Times.Never);
 
 			Assert.AreEqual(OperationResult.Success, result);
-			Assert.AreEqual(1, start);
-			Assert.AreEqual(2, restore);
+			Assert.AreEqual(1, restore);
 		}
 
 		[TestMethod]
@@ -335,7 +325,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 		{
 			var order = 0;
 			var hide = 0;
-			var terminate = 0;
 
 			nextSettings.Security.KioskMode = KioskMode.None;
 
@@ -344,7 +333,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			desktopFactory.Reset();
 			explorerShell.Reset();
 			explorerShell.Setup(s => s.HideAllWindows()).Callback(() => hide = ++order);
-			explorerShell.Setup(s => s.Terminate()).Callback(() => terminate = ++order);
 			processFactory.Reset();
 			nextSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
 
@@ -352,12 +340,11 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			desktopFactory.VerifyNoOtherCalls();
 			explorerShell.Verify(s => s.HideAllWindows(), Times.Once);
-			explorerShell.Verify(s => s.Terminate(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			processFactory.VerifySet(f => f.StartupDesktop = It.IsAny<IDesktop>(), Times.Never);
 
 			Assert.AreEqual(OperationResult.Success, result);
 			Assert.AreEqual(1, hide);
-			Assert.AreEqual(2, terminate);
 		}
 
 		[TestMethod]
@@ -410,7 +397,6 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 			Assert.IsTrue(success);
 
 			explorerShell.Verify(s => s.Start(), Times.Never);
-			explorerShell.Verify(s => s.Terminate(), Times.Once);
 			explorerShell.Verify(s => s.HideAllWindows(), Times.Once);
 			explorerShell.Verify(s => s.RestoreAllWindows(), Times.Never);
 		}
@@ -467,13 +453,12 @@ namespace SafeExamBrowser.Runtime.UnitTests.Operations.Session
 
 			currentSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
 			nextSettings.Security.KioskMode = KioskMode.DisableExplorerShell;
-			explorerShell.Setup(s => s.Start()).Callback(() => Assert.AreEqual(1, ++order));
-			explorerShell.Setup(s => s.RestoreAllWindows()).Callback(() => Assert.AreEqual(2, ++order));
+			explorerShell.Setup(s => s.RestoreAllWindows()).Callback(() => Assert.AreEqual(1, ++order));
 
 			var performResult = sut.Perform();
 			var revertResult = sut.Revert();
 
-			explorerShell.Verify(s => s.Start(), Times.Once);
+			explorerShell.Verify(s => s.Start(), Times.Never);
 			explorerShell.Verify(s => s.RestoreAllWindows(), Times.Once);
 
 			Assert.AreEqual(OperationResult.Success, performResult);

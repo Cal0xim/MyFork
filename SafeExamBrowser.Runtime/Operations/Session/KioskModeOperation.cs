@@ -53,7 +53,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 					CreateCustomDesktop();
 					break;
 				case KioskMode.DisableExplorerShell:
-					TerminateExplorerShell();
+					HideAllWindows();
 					break;
 			}
 
@@ -79,7 +79,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 						CloseCustomDesktop();
 						break;
 					case KioskMode.DisableExplorerShell:
-						RestartExplorerShell();
+						RestoreAllWindows();
 						break;
 				}
 
@@ -91,7 +91,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 						CreateCustomDesktop();
 						break;
 					case KioskMode.DisableExplorerShell:
-						TerminateExplorerShell();
+						HideAllWindows();
 						break;
 				}
 			}
@@ -110,7 +110,7 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 					CloseCustomDesktop();
 					break;
 				case KioskMode.DisableExplorerShell:
-					RestartExplorerShell();
+					RestoreAllWindows();
 					break;
 			}
 
@@ -158,19 +158,14 @@ namespace SafeExamBrowser.Runtime.Operations.Session
 			}
 		}
 
-		private void TerminateExplorerShell()
+		private void HideAllWindows()
 		{
-			StatusChanged?.Invoke(TextKey.OperationStatus_WaitExplorerTermination);
-
+			// The Windows explorer shell is never terminated, only the currently open windows are minimized.
 			explorerShell.HideAllWindows();
-			explorerShell.Terminate();
 		}
 
-		private void RestartExplorerShell()
+		private void RestoreAllWindows()
 		{
-			StatusChanged?.Invoke(TextKey.OperationStatus_WaitExplorerStartup);
-
-			explorerShell.Start();
 			explorerShell.RestoreAllWindows();
 		}
 	}
