@@ -77,7 +77,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var quitUrl = "http://www.byebye.com";
 			var request = new Mock<IRequest>();
 
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			request.SetupGet(r => r.Url).Returns(quitUrl);
 			settings.QuitUrl = quitUrl;
 			sut.QuitUrlVisited += (url) => eventFired = true;
@@ -131,7 +131,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var request = new Mock<IRequest>();
 			var url = "https://www.test.org";
 
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			filter.Setup(f => f.Process(It.Is<Request>(r => r.Url.Equals(url)))).Returns(FilterResult.Block);
 			request.SetupGet(r => r.ResourceType).Returns(ResourceType.MainFrame);
 			request.SetupGet(r => r.Url).Returns(url);
@@ -165,7 +165,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var request = new Mock<IRequest>();
 			var url = "https://www.test.org";
 
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			filter.Setup(f => f.Process(It.Is<Request>(r => r.Url.Equals(url)))).Returns(FilterResult.Block);
 			request.SetupGet(r => r.ResourceType).Returns(ResourceType.SubFrame);
 			request.SetupGet(r => r.Url).Returns(url);
@@ -200,7 +200,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var request = new Mock<IRequest>();
 
 			appConfig.ConfigurationFileExtension = ".xyz";
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			appConfig.SebUriScheme = "abc";
 			appConfig.SebUriSchemeSecure = "abcd";
 			browser.Setup(b => b.GetHost()).Returns(host.Object);
@@ -220,7 +220,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var request = new Mock<IRequest>();
 
 			appConfig.ConfigurationFileExtension = ".xyz";
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			appConfig.SebUriScheme = "abc";
 			appConfig.SebUriSchemeSecure = "abcd";
 			browser.Setup(b => b.GetHost()).Returns(host.Object);
@@ -240,7 +240,7 @@ namespace SafeExamBrowser.Browser.UnitTests.Handlers
 			var request = new Mock<IRequest>();
 
 			appConfig.ConfigurationFileExtension = ".xyz";
-			appConfig.ConfigurationFileMimeType = "application/seb";
+			appConfig.ConfigurationFileMimeType = "application/mkm";
 			appConfig.SebUriScheme = "abc";
 			appConfig.SebUriSchemeSecure = "abcd";
 			browser.Setup(b => b.GetHost()).Returns(host.Object);

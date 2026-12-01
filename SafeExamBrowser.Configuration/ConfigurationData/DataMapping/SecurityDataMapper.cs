@@ -159,13 +159,8 @@ namespace SafeExamBrowser.Configuration.ConfigurationData.DataMapping
 
 		private void MapClipboardPolicy(AppSettings settings, object value)
 		{
-			const int ALLOW = 0;
-			const int BLOCK = 1;
-
-			if (value is int policy)
-			{
-				settings.Security.ClipboardPolicy = policy == ALLOW ? ClipboardPolicy.Allow : (policy == BLOCK ? ClipboardPolicy.Block : ClipboardPolicy.Isolated);
-			}
+			// MKM does not restrict the clipboard: the policy is always set to allow, regardless of the configured value.
+			settings.Security.ClipboardPolicy = ClipboardPolicy.Allow;
 		}
 
 		private void MapDisableSessionChangeLockScreen(AppSettings settings, object value)
