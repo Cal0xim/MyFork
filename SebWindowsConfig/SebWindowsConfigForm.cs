@@ -848,6 +848,11 @@ namespace SebWindowsConfig
 			radioButtonClipboardPolicyBlock.Checked = (int) SEBSettings.settingsCurrent[SEBSettings.KeyClipboardPolicy] == 1;
 			radioButtonClipboardPolicyIsolated.Checked = (int) SEBSettings.settingsCurrent[SEBSettings.KeyClipboardPolicy] == 2;
 
+			// MKM does not restrict the clipboard, thus the clipboard policy is always set to allow and cannot be changed.
+			SEBSettings.settingsCurrent[SEBSettings.KeyClipboardPolicy] = 0;
+			radioButtonClipboardPolicyAllow.Checked = true;
+			groupBox21.Enabled = false;
+
 			if (SEBSettings.settingsCurrent.TryGetValue(SEBSettings.KeyVersionRestrictions, out var value) && value is ListObj restrictions)
 			{
 				versionRestrictionsTextBox.Clear();

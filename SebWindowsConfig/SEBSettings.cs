@@ -1071,7 +1071,7 @@ namespace SebWindowsConfig
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyAllowedDisplayIgnoreFailure, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyAllowChromeNotifications, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyAllowWindowsUpdate, false);
-			SEBSettings.settingsDefault.Add(SEBSettings.KeyClipboardPolicy, 2);
+			SEBSettings.settingsDefault.Add(SEBSettings.KeyClipboardPolicy, 0);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyDisableSessionChangeLockScreen, false);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableCursorVerification, true);
 			SEBSettings.settingsDefault.Add(SEBSettings.KeyEnableSessionVerification, true);
