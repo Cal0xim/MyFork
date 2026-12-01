@@ -24,7 +24,7 @@ namespace SafeExamBrowser.Settings.Security
 		CreateNewDesktop,
 
 		/// <summary>
-		/// Terminates the Windows explorer shell and runs the client on the default desktop.
+		/// Runs the client on the default desktop and minimizes all open windows. The Windows explorer shell keeps running.
 		/// </summary>
 		DisableExplorerShell
 	}

@@ -43,7 +43,6 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 		private ClientContext context;
 		private Mock<ICoordinator> coordinator;
 		private Mock<IDisplayMonitor> displayMonitor;
-		private Mock<IExplorerShell> explorerShell;
 		private Mock<IHashAlgorithm> hashAlgorithm;
 		private Mock<IMessageBox> messageBox;
 		private Mock<IRuntimeProxy> runtime;
@@ -66,7 +65,6 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 			context = new ClientContext();
 			coordinator = new Mock<ICoordinator>();
 			displayMonitor = new Mock<IDisplayMonitor>();
-			explorerShell = new Mock<IExplorerShell>();
 			hashAlgorithm = new Mock<IHashAlgorithm>();
 			messageBox = new Mock<IMessageBox>();
 			runtime = new Mock<IRuntimeProxy>();
@@ -89,7 +87,6 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 				context,
 				coordinator.Object,
 				displayMonitor.Object,
-				explorerShell.Object,
 				logger.Object,
 				sentinel.Object,
 				taskbar.Object,
@@ -97,72 +94,6 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 
 			sut.Assume(ClientTask.RegisterEvents);
 			sut.Assume(ClientTask.StartMonitoring);
-		}
-
-		[TestMethod]
-		public void ApplicationMonitor_MustCorrectlyHandleExplorerStartWithTaskbar()
-		{
-			var boundsActionCenter = 0;
-			var boundsTaskbar = 0;
-			var height = 30;
-			var order = 0;
-			var shell = 0;
-			var workingArea = 0;
-
-			settings.UserInterface.Taskbar.EnableTaskbar = true;
-
-			actionCenter.Setup(a => a.InitializeBounds()).Callback(() => boundsActionCenter = ++order);
-			explorerShell.Setup(e => e.Terminate()).Callback(() => shell = ++order);
-			displayMonitor.Setup(w => w.InitializePrimaryDisplay(It.Is<int>(h => h == height))).Callback(() => workingArea = ++order);
-			taskbar.Setup(t => t.GetAbsoluteHeight()).Returns(height);
-			taskbar.Setup(t => t.InitializeBounds()).Callback(() => boundsTaskbar = ++order);
-
-			applicationMonitor.Raise(a => a.ExplorerStarted += null);
-
-			actionCenter.Verify(a => a.InitializeBounds(), Times.Once);
-			explorerShell.Verify(e => e.Terminate(), Times.Once);
-			displayMonitor.Verify(d => d.InitializePrimaryDisplay(It.Is<int>(h => h == 0)), Times.Never);
-			displayMonitor.Verify(d => d.InitializePrimaryDisplay(It.Is<int>(h => h == height)), Times.Once);
-			taskbar.Verify(t => t.InitializeBounds(), Times.Once);
-			taskbar.Verify(t => t.GetAbsoluteHeight(), Times.Once);
-
-			Assert.IsTrue(shell == 1);
-			Assert.IsTrue(workingArea == 2);
-			Assert.IsTrue(boundsActionCenter == 3);
-			Assert.IsTrue(boundsTaskbar == 4);
-		}
-
-		[TestMethod]
-		public void ApplicationMonitor_MustCorrectlyHandleExplorerStartWithoutTaskbar()
-		{
-			var boundsActionCenter = 0;
-			var boundsTaskbar = 0;
-			var height = 30;
-			var order = 0;
-			var shell = 0;
-			var workingArea = 0;
-
-			settings.UserInterface.Taskbar.EnableTaskbar = false;
-
-			actionCenter.Setup(a => a.InitializeBounds()).Callback(() => boundsActionCenter = ++order);
-			explorerShell.Setup(e => e.Terminate()).Callback(() => shell = ++order);
-			displayMonitor.Setup(w => w.InitializePrimaryDisplay(It.Is<int>(h => h == 0))).Callback(() => workingArea = ++order);
-			taskbar.Setup(t => t.GetAbsoluteHeight()).Returns(height);
-			taskbar.Setup(t => t.InitializeBounds()).Callback(() => boundsTaskbar = ++order);
-
-			applicationMonitor.Raise(a => a.ExplorerStarted += null);
-
-			actionCenter.Verify(a => a.InitializeBounds(), Times.Once);
-			explorerShell.Verify(e => e.Terminate(), Times.Once);
-			displayMonitor.Verify(d => d.InitializePrimaryDisplay(It.Is<int>(h => h == 0)), Times.Once);
-			displayMonitor.Verify(d => d.InitializePrimaryDisplay(It.Is<int>(h => h == height)), Times.Never);
-			taskbar.Verify(t => t.InitializeBounds(), Times.Once);
-			taskbar.Verify(t => t.GetAbsoluteHeight(), Times.Never);
-
-			Assert.IsTrue(shell == 1);
-			Assert.IsTrue(workingArea == 2);
-			Assert.IsTrue(boundsActionCenter == 3);
-			Assert.IsTrue(boundsTaskbar == 4);
 		}
 
 		[TestMethod]

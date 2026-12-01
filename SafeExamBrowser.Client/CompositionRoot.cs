@@ -127,14 +127,13 @@ namespace SafeExamBrowser.Client
 			var clipboard = new Clipboard(ModuleLogger(nameof(Clipboard)), nativeMethods);
 			var coordinator = new Coordinator();
 			var displayMonitor = new DisplayMonitor(ModuleLogger(nameof(DisplayMonitor)), nativeMethods, systemInfo);
-			var explorerShell = new ExplorerShell(ModuleLogger(nameof(ExplorerShell)), nativeMethods);
 			var fileSystemDialog = BuildFileSystemDialog();
 			var runtimeProxy = new RuntimeProxy(runtimeHostUri, new ProxyObjectFactory(), ModuleLogger(nameof(RuntimeProxy)), Interlocutor.Client);
 			var sentinel = new SystemSentinel(ModuleLogger(nameof(SystemSentinel)), nativeMethods, new Registry(ModuleLogger(nameof(Registry))));
 			var suspensionMonitor = new SuspensionMonitor(ModuleLogger(nameof(SuspensionMonitor)), nativeMethods);
 
 			var operations = BuildOperations(applicationFactory, clipboard, displayMonitor, fileSystemDialog, runtimeProxy);
-			var responsibilities = BuildResponsibilities(coordinator, displayMonitor, explorerShell, runtimeProxy, suspensionMonitor, sentinel, shutdown);
+			var responsibilities = BuildResponsibilities(coordinator, displayMonitor, runtimeProxy, suspensionMonitor, sentinel, shutdown);
 
 			context.HashAlgorithm = new HashAlgorithm();
 			context.MessageBox = messageBox;
@@ -191,7 +190,6 @@ namespace SafeExamBrowser.Client
 		private ResponsibilityCollection<ClientTask> BuildResponsibilities(
 			ICoordinator coordinator,
 			IDisplayMonitor displayMonitor,
-			IExplorerShell explorerShell,
 			IRuntimeProxy runtimeProxy,
 			ISuspensionMonitor suspensionMonitor,
 			ISystemSentinel sentinel,
@@ -203,7 +201,7 @@ namespace SafeExamBrowser.Client
 			responsibilities.Enqueue(new BrowserResponsibility(context, coordinator, ModuleLogger(nameof(BrowserResponsibility)), messageBox, runtimeProxy, splashScreen, taskbar));
 			responsibilities.Enqueue(new CommunicationResponsibility(context, coordinator, ModuleLogger(nameof(CommunicationResponsibility)), messageBox, runtimeProxy, shutdown, splashScreen, text, uiFactory));
 			responsibilities.Enqueue(new IntegrityResponsibility(context, coordinator, FIVE_SECONDS, ModuleLogger(nameof(IntegrityResponsibility)), suspensionMonitor, text));
-			responsibilities.Enqueue(new MonitoringResponsibility(actionCenter, applicationMonitor, context, coordinator, displayMonitor, explorerShell, ModuleLogger(nameof(MonitoringResponsibility)), sentinel, taskbar, text));
+			responsibilities.Enqueue(new MonitoringResponsibility(actionCenter, applicationMonitor, context, coordinator, displayMonitor, ModuleLogger(nameof(MonitoringResponsibility)), sentinel, taskbar, text));
 			responsibilities.Enqueue(new NetworkResponsibility(context, ModuleLogger(nameof(NetworkResponsibility)), networkAdapter, text, uiFactory));
 			responsibilities.Enqueue(new ProctoringResponsibility(context, ModuleLogger(nameof(ProctoringResponsibility)), messageBox, uiFactory));
 			responsibilities.Enqueue(new ServerResponsibility(context, coordinator, ModuleLogger(nameof(ServerResponsibility)), text));

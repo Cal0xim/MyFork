@@ -1854,7 +1854,7 @@ namespace SebWindowsConfig
 			this.radioKillExplorerShell.Size = new System.Drawing.Size(127, 17);
 			this.radioKillExplorerShell.TabIndex = 83;
 			this.radioKillExplorerShell.TabStop = true;
-			this.radioKillExplorerShell.Text = "Disable Explorer Shell";
+			this.radioKillExplorerShell.Text = "Use default desktop";
 			this.toolTip1.SetToolTip(this.radioKillExplorerShell, "This kiosk mode is compatible with some screen recording/proctoring software and " +
         "the Windows onscreen keyboard.");
 			this.radioKillExplorerShell.UseVisualStyleBackColor = true;

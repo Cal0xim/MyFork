@@ -61,7 +61,6 @@
     <Compile Include="Applications\IWindow.cs" />
     <Compile Include="Applications\RunningApplication.cs" />
     <Compile Include="Display\Events\DisplayChangedEventHandler.cs" />
-    <Compile Include="Applications\Events\ExplorerStartedEventHandler.cs" />
     <Compile Include="Display\IDisplayMonitor.cs" />
     <Compile Include="Display\ValidationResult.cs" />
     <Compile Include="Events\SuspensionDetectedEventHandler.cs" />

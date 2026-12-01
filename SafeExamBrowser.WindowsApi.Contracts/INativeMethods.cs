@@ -188,14 +188,6 @@ namespace SafeExamBrowser.WindowsApi.Contracts
 		IntPtr OpenThread(int id);
 
 		/// <summary>
-		/// Instructs the main Windows explorer process to shut down.
-		/// </summary>
-		/// <exception cref="System.ComponentModel.Win32Exception">
-		/// If the message could not be successfully posted. Does not apply if the process isn't running!
-		/// </exception>
-		void PostCloseMessageToShell();
-
-		/// <summary>
 		/// Returns the current unbiased interrupt time in clock ticks.
 		/// </summary>
 		/// <exception cref="System.ComponentModel.Win32Exception">

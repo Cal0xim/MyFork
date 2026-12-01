@@ -368,20 +368,6 @@ namespace SafeExamBrowser.WindowsApi
 			return Kernel32.OpenThread(ThreadAccess.QUERY_LIMITED_INFORMATION, false, (uint) id);
 		}
 
-		public void PostCloseMessageToShell()
-		{
-			// NOTE: The close message 0x5B4 posted to the shell is undocumented and not officially supported:
-			// https://stackoverflow.com/questions/5689904/gracefully-exit-explorer-programmatically/5705965#5705965
-
-			var handle = GetShellWindowHandle();
-			var success = User32.PostMessage(handle, 0x5B4, IntPtr.Zero, IntPtr.Zero);
-
-			if (!success)
-			{
-				throw new Win32Exception(Marshal.GetLastWin32Error());
-			}
-		}
-
 		public long QueryUnbiasedInterruptTime()
 		{
 			if (!Kernel32.QueryUnbiasedInterruptTime(out var ticks))

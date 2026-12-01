@@ -33,7 +33,6 @@ namespace SafeExamBrowser.Monitoring.Applications
 		private IList<IProcess> processes;
 		private Window activeWindow;
 
-		public event ExplorerStartedEventHandler ExplorerStarted;
 		public event InstanceStartedEventHandler InstanceStarted;
 		public event TerminationFailedEventHandler TerminationFailed;
 
@@ -271,12 +270,6 @@ namespace SafeExamBrowser.Monitoring.Applications
 			return window;
 		}
 
-		private void HandleExplorerStart(IProcess process)
-		{
-			logger.Warn($"A new instance of Windows Explorer {process} has been started!");
-			Task.Run(() => ExplorerStarted?.Invoke());
-		}
-
 		private void HandleInstanceStart(Guid applicationId, IProcess process)
 		{
 			logger.Debug($"Detected start of whitelisted application instance {process}.");
@@ -418,7 +411,7 @@ namespace SafeExamBrowser.Monitoring.Applications
 
 					if (process.Name == "explorer.exe")
 					{
-						HandleExplorerStart(process);
+						logger.Info($"A new instance of Windows Explorer {process} has been started, allowing it to run.");
 					}
 					else if (!IsAllowed(process) && !TryTerminate(process))
 					{

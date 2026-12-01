@@ -16,10 +16,6 @@ namespace SafeExamBrowser.Monitoring.Contracts.Applications
 	/// </summary>
 	public interface IApplicationMonitor
 	{
-		/// <summary>
-		/// Event fired when a new instance of the Windows Explorer has been started.
-		/// </summary>
-		event ExplorerStartedEventHandler ExplorerStarted;
 
 		/// <summary>
 		/// Event fired when a new instance of a whitelisted application has been started.
@@ -37,7 +33,7 @@ namespace SafeExamBrowser.Monitoring.Contracts.Applications
 		InitializationResult Initialize(ApplicationSettings settings);
 
 		/// <summary>
-		/// Starts monitoring all initialized applications. Windows Explorer will always be monitored.
+		/// Starts monitoring all initialized applications. Windows Explorer is always allowed to run.
 		/// </summary>
 		void Start();
 
